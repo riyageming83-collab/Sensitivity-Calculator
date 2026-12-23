@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF Sensitivity Calculator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101522;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.container {
+  max-width: 450px;
+  margin: auto;
+  background: #1c2638;
+  padding: 22px;
+  border-radius: 18px;
+}
+h1 {
+  text-align: center;
+  color: #36e6a0;
+}
+p {
+  text-align: center;
+  color: #bdc8d9;
+}
+.setting {
+  margin: 22px 0;
+}
+.setting label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: #36e6a0;
+}
+.value {
+  float: right;
+  color: #36e6a0;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #36e6a0;
+  color: #101522;
+  font-size: 17px;
+  font-weight: bold;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>FF Sensitivity</h1>
+<p>নিজের পছন্দমতো Sensitivity সেট করো</p>
+
+<div id="settings"></div>
+
+<button onclick="copySettings()">Copy Settings</button>
+<button onclick="resetSettings()">Reset</button>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+const names = [
+  "General",
+  "Red Dot",
+  "2X Scope",
+  "4X Scope",
+  "Sniper Scope",
+  "Free Look"
+];
+
+const defaults = [95, 90, 85, 80, 50, 70];
+
+const settings = document.getElementById("settings");
+
+names.forEach((name, i) => {
+  const div = document.createElement("div");
+  div.className = "setting";
+
+  div.innerHTML = `
+    <label>
+      ${name}
+      <span class="value" id="value${i}">
+        ${defaults[i]}
+      </span>
+    </label>
+
+    <input
+      type="range"
+      min="0"
+      max="200"
+      value="${defaults[i]}"
+      id="range${i}"
+      oninput="updateValue(${i})"
+    >
+  `;
+
+  settings.appendChild(div);
+});
+
+function updateValue(i) {
+  document.getElementById("value" + i).textContent =
+    document.getElementById("range" + i).value;
+}
+
+function getSettings() {
+  return names.map((name, i) =>
+    name + ": " +
+    document.getElementById("range" + i).value
+  ).join("\n");
+}
+
+async function copySettings() {
+  try {
+    await navigator.clipboard.writeText(getSettings());
+    document.getElementById("message").textContent =
+      "Settings copied!";
+  } catch (e) {
+    document.getElementById("message").textContent =
+      "Copy unavailable. Please select the values manually.";
+  }
+}
+
+function resetSettings() {
+  defaults.forEach((value, i) => {
+    document.getElementById("range" + i).value = value;
+    updateValue(i);
+  });
+
+  document.getElementById("message").textContent =
+    "Settings reset!";
+}
+</script>
+
+</body>
+</html>
